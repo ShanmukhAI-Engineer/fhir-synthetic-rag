@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ChromaDB
+data/vector_store/*.sqlite3
+data/vector_store/chroma.sqlite3
+data/vector_store/index/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local
+
+# Downloaded FHIR specs (can be regenerated)
+data/knowledge_base/fhir_specs/
+
+# User's custom data (keep templates only)
+data/knowledge_base/my_*.md
+data/knowledge_base/my_*.txt
+data/knowledge_base/my_*.json

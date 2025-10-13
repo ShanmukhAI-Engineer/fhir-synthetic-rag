@@ -1,0 +1,62 @@
+{
+  "description": "Reference URLs and resources for FHIR Patient data generation",
+  "fhir_official": {
+    "patient_resource": "http://hl7.org/fhir/R4/patient.html",
+    "patient_definitions": "http://hl7.org/fhir/R4/patient-definitions.html",
+    "patient_examples": "http://hl7.org/fhir/R4/patient-examples.html",
+    "datatypes": "http://hl7.org/fhir/R4/datatypes.html",
+    "value_sets": "http://hl7.org/fhir/R4/terminologies-valuesets.html",
+    "code_systems": "http://hl7.org/fhir/R4/terminologies-systems.html"
+  },
+  "hl7_standards": {
+    "hl7_org": "https://www.hl7.org/",
+    "fhir_foundation": "https://fhir.org/",
+    "implementation_guide": "http://hl7.org/fhir/R4/implementation.html",
+    "conformance": "http://hl7.org/fhir/R4/conformance-module.html"
+  },
+  "terminologies": {
+    "snomed_ct": {
+      "url": "http://www.snomed.org/",
+      "browser": "https://browser.ihtsdotools.org/",
+      "description": "Systematized Nomenclature of Medicine - Clinical Terms"
+    },
+    "loinc": {
+      "url": "https://loinc.org/",
+      "description": "Logical Observation Identifiers Names and Codes"
+    },
+    "icd10": {
+      "url": "https://www.who.int/standards/classifications/classification-of-diseases",
+      "description": "International Classification of Diseases, 10th Revision"
+    },
+    "rxnorm": {
+      "url": "https://www.nlm.nih.gov/research/umls/rxnorm/",
+      "description": "Normalized naming system for medications"
+    }
+  },
+  "validation_tools": {
+    "fhir_validator": "https://confluence.hl7.org/display/FHIR/Using+the+FHIR+Validator",
+    "fhir_path": "http://hl7.org/fhirpath/",
+    "hapi_fhir": "https://hapifhir.io/"
+  },
+  "synthetic_data_guidance": {
+    "synthea": "https://synthetichealth.github.io/synthea/",
+    "fhir_test_data": "http://hl7.org/fhir/R4/downloads.html",
+    "privacy_considerations": "http://hl7.org/fhir/R4/security.html#privacy"
+  },
+  "clinical_guidelines": {
+    "uspstf": {
+      "url": "https://www.uspreventiveservicestaskforce.org/",
+      "description": "US Preventive Services Task Force recommendations"
+    },
+    "cdc": {
+      "url": "https://www.cdc.gov/",
+      "description": "Centers for Disease Control and Prevention guidelines"
+    }
+  },
+  "custom_references": {
+    "note": "Add your organization-specific references here",
+    "example_internal_policy": "http://example.org/data-governance-policy",
+    "example_data_dictionary": "http://example.org/fhir-data-dictionary",
+    "example_clinical_protocol": "http://example.org/clinical-protocols"
+  }
+}

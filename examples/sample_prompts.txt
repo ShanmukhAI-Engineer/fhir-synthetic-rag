@@ -1,0 +1,30 @@
+# Sample Prompts for FHIR Patient Generation
+
+## Basic Demographics
+Generate a 45-year-old male patient named John Smith
+Create a female patient aged 32 with home address in California
+Generate an elderly patient over 80 years old
+
+## Clinical Conditions
+Generate a patient with diabetes mellitus type 2
+Create a 55-year-old patient with hypertension and high cholesterol
+Generate a pregnant female patient aged 28
+
+## Complex Scenarios
+Generate a patient with diabetes and hypertension, age 60, with emergency contact
+Create a pediatric patient aged 8 with asthma, including guardian information
+Generate an elderly patient aged 75, widowed, with multiple chronic conditions
+
+## Multi-morbidity
+Create a patient with diabetes, hypertension, and chronic kidney disease
+Generate an elderly patient with heart failure and COPD
+
+## Demographic Variations
+Generate a Hispanic male patient with Spanish as preferred language
+Create a patient with multiple addresses (home and work)
+Generate a patient with multiple contact methods (phone, email, mobile)
+
+## Special Cases
+Generate a deceased patient with date of death
+Create a newborn patient less than 1 month old
+Generate a patient record marked as inactive (merged record)
