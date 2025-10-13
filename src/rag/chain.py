@@ -57,7 +57,7 @@ Generate the FHIR Patient resource now:
             max_tokens: Maximum tokens to generate
         """
         self.retriever = retriever
-        
+
         # Initialize LLM (Ollama)
         console.print(f"[cyan]Initializing LLM: {llm_model}[/cyan]")
         self.llm = Ollama(
@@ -66,13 +66,13 @@ Generate the FHIR Patient resource now:
             temperature=temperature,
             num_predict=max_tokens,
         )
-        
+
         # Create prompt template
         self.prompt = PromptTemplate(
             template=self.PROMPT_TEMPLATE,
             input_variables=["context", "user_prompt"],
         )
-        
+
         # Create chain
         self.chain = LLMChain(llm=self.llm, prompt=self.prompt)
 
@@ -89,14 +89,14 @@ Generate the FHIR Patient resource now:
         # Retrieve context if not provided
         if context is None:
             context = self.retriever.retrieve_and_format(user_prompt)
-        
+
         console.print("[cyan]Generating FHIR Patient resource...[/cyan]")
-        
+
         # Generate
         result = self.chain.run(context=context, user_prompt=user_prompt)
-        
+
         console.print("[green]✓ Generation complete[/green]")
-        
+
         return result.strip()
 
     def generate_with_details(
@@ -113,10 +113,10 @@ Generate the FHIR Patient resource now:
         # Retrieve context
         documents = self.retriever.retrieve(user_prompt)
         context = self.retriever.format_context(documents)
-        
+
         # Generate
         generated = self.generate(user_prompt, context=context)
-        
+
         return {
             "generated_resource": generated,
             "user_prompt": user_prompt,

@@ -26,19 +26,19 @@ def generate(
     try:
         # Initialize generator
         generator = PatientGenerator(force_reingest=reingest)
-        
+
         # Generate
         result = generator.generate(prompt, validate=not no_validate)
-        
+
         if result["success"]:
             patient_json = result["patient_json"]
-            
+
             # Display result
             console.print(Panel(JSON(patient_json), title="Generated FHIR Patient", border_style="green"))
             console.print(f"\n[green]✓ Validation:[/green] {result['validation_message']}")
             console.print(f"[cyan]Sources:[/cyan] {', '.join(result['sources'])}")
             console.print(f"[cyan]Attempts:[/cyan] {result['attempts']}")
-            
+
             # Save to file if requested
             if output:
                 output.write_text(patient_json)
@@ -46,7 +46,7 @@ def generate(
         else:
             console.print(f"[red]✗ Generation failed:[/red] {result.get('error', 'Unknown error')}")
             raise typer.Exit(code=1)
-            
+
     except Exception as e:
         console.print(f"[red]Error:[/red] {str(e)}")
         raise typer.Exit(code=1)
@@ -88,7 +88,7 @@ def stats() -> None:
     try:
         generator = PatientGenerator(initialize_vector_store=True)
         stats_data = generator.get_stats()
-        
+
         console.print(Panel.fit(
             "\n".join(f"[cyan]{k}:[/cyan] {v}" for k, v in stats_data.items()),
             title="System Statistics",
@@ -109,23 +109,23 @@ def batch(
         # Load prompts
         with open(input_file) as f:
             prompts = json.load(f)
-        
+
         if not isinstance(prompts, list):
             console.print("[red]Error:[/red] Input file must contain a JSON array of prompts")
             raise typer.Exit(code=1)
-        
+
         # Create output directory
         output_dir.mkdir(parents=True, exist_ok=True)
-        
+
         # Initialize generator once
         generator = PatientGenerator()
-        
+
         # Generate for each prompt
         results = []
         for i, prompt in enumerate(prompts, 1):
             console.print(f"\n[bold]Processing {i}/{len(prompts)}:[/bold] {prompt}")
             result = generator.generate(prompt)
-            
+
             if result["success"]:
                 # Save individual file
                 output_file = output_dir / f"patient_{i:03d}.json"
@@ -134,13 +134,13 @@ def batch(
                 results.append(result["patient_dict"])
             else:
                 console.print(f"[red]✗ Failed:[/red] {prompt}")
-        
+
         # Save batch output
         batch_output = output_dir / "batch_output.json"
         batch_output.write_text(json.dumps(results, indent=2))
         console.print(f"\n[green]✓ Batch complete. Generated {len(results)}/{len(prompts)} patients[/green]")
         console.print(f"[cyan]Output directory:[/cyan] {output_dir}")
-        
+
     except Exception as e:
         console.print(f"[red]Error:[/red] {str(e)}")
         raise typer.Exit(code=1)

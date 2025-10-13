@@ -38,15 +38,15 @@ class FHIRRetriever:
             List of relevant documents
         """
         console.print(f"[cyan]Retrieving relevant context for query...[/cyan]")
-        
+
         documents = self.retriever.get_relevant_documents(query)
-        
+
         console.print(f"[green]✓ Retrieved {len(documents)} relevant documents[/green]")
-        
+
         # Log sources
         sources = list(set(doc.metadata.get("source_file", "unknown") for doc in documents))
         console.print(f"  Sources: {', '.join(sources)}")
-        
+
         return documents
 
     def format_context(self, documents: List[Document]) -> str:
@@ -59,15 +59,15 @@ class FHIRRetriever:
             Formatted context string
         """
         context_parts = []
-        
+
         for i, doc in enumerate(documents, 1):
             source = doc.metadata.get("source_file", "Unknown")
             content = doc.page_content.strip()
-            
+
             context_parts.append(
                 f"[Source {i}: {source}]\n{content}\n"
             )
-        
+
         return "\n---\n".join(context_parts)
 
     def retrieve_and_format(self, query: str) -> str:

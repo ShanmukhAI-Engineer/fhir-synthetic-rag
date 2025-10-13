@@ -37,7 +37,7 @@ class EmbeddingManager:
         self.vector_store_dir = vector_store_dir
         self.collection_name = collection_name
         self.device = device
-        
+
         # Initialize embeddings
         console.print(f"[cyan]Initializing embedding model: {embedding_model}[/cyan]")
         self.embeddings = HuggingFaceEmbeddings(
@@ -45,13 +45,13 @@ class EmbeddingManager:
             model_kwargs={"device": device},
             encode_kwargs={"normalize_embeddings": True},
         )
-        
+
         # ChromaDB client
         self.chroma_client = chromadb.PersistentClient(
             path=str(vector_store_dir),
             settings=Settings(anonymized_telemetry=False),
         )
-        
+
         self.vector_store: Optional[Chroma] = None
 
     def create_vector_store(
@@ -87,7 +87,7 @@ class EmbeddingManager:
                 raise ValueError("No documents provided and no existing collection found")
 
         console.print(f"[cyan]Creating vector store with {len(documents)} chunks...[/cyan]")
-        
+
         self.vector_store = Chroma.from_documents(
             documents=documents,
             embedding=self.embeddings,
@@ -95,7 +95,7 @@ class EmbeddingManager:
             collection_name=self.collection_name,
             persist_directory=str(self.vector_store_dir),
         )
-        
+
         console.print("[green]✓ Vector store created successfully[/green]")
         return self.vector_store
 
@@ -106,13 +106,13 @@ class EmbeddingManager:
             Chroma vector store
         """
         console.print(f"[cyan]Loading existing vector store: {self.collection_name}[/cyan]")
-        
+
         self.vector_store = Chroma(
             client=self.chroma_client,
             collection_name=self.collection_name,
             embedding_function=self.embeddings,
         )
-        
+
         # Check if collection has documents
         try:
             collection = self.chroma_client.get_collection(self.collection_name)
@@ -122,7 +122,7 @@ class EmbeddingManager:
             console.print(
                 "[yellow]Warning: Could not verify collection count[/yellow]"
             )
-        
+
         return self.vector_store
 
     def get_vector_store(self, documents: Optional[List[Document]] = None) -> Chroma:
@@ -162,7 +162,7 @@ class EmbeddingManager:
         """
         if not self.vector_store:
             raise ValueError("Vector store not initialized. Call get_vector_store() first.")
-        
+
         results = self.vector_store.similarity_search(query, k=k)
         return results
 
@@ -180,7 +180,7 @@ class EmbeddingManager:
         """
         if not self.vector_store:
             raise ValueError("Vector store not initialized. Call get_vector_store() first.")
-        
+
         results = self.vector_store.similarity_search_with_score(query, k=k)
         return results
 

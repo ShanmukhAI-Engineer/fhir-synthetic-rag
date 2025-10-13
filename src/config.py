@@ -51,12 +51,12 @@ class Config(BaseModel):
     def __init__(self, **kwargs):  # type: ignore
         """Initialize configuration, loading from environment if available."""
         super().__init__(**kwargs)
-        
+
         # Override from environment variables
         self.llm_model = os.getenv("LLM_MODEL", self.llm_model)
         self.llm_base_url = os.getenv("LLM_BASE_URL", self.llm_base_url)
         self.embedding_model = os.getenv("EMBEDDING_MODEL", self.embedding_model)
-        
+
         # Ensure directories exist
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.knowledge_base_dir.mkdir(parents=True, exist_ok=True)

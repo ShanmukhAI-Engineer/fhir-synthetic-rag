@@ -106,7 +106,7 @@ class DocumentLoader:
                 try:
                     with open(file_path, "r", encoding="utf-8") as f:
                         data = json.load(f)
-                    
+
                     # Convert JSON to readable text
                     text = json.dumps(data, indent=2)
                     doc = Document(
@@ -136,9 +136,9 @@ class DocumentLoader:
         console.print(
             f"[cyan]Splitting documents into chunks (size={self.chunk_size}, overlap={self.chunk_overlap})[/cyan]"
         )
-        
+
         chunks = self.text_splitter.split_documents(documents)
-        
+
         console.print(f"[green]✓ Created {len(chunks)} chunks[/green]")
         return chunks
 
@@ -154,5 +154,5 @@ class DocumentLoader:
                 "[yellow]Warning: No documents found in knowledge base[/yellow]"
             )
             return []
-        
+
         return self.split_documents(documents)

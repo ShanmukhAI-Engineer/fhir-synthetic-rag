@@ -54,7 +54,7 @@ class FHIRValidator:
             Extracted JSON string
         """
         text = text.strip()
-        
+
         # Remove markdown code fences
         if text.startswith("```"):
             lines = text.split("\n")
@@ -64,14 +64,14 @@ class FHIRValidator:
             if lines and lines[-1].strip() == "```":
                 lines = lines[:-1]
             text = "\n".join(lines)
-        
+
         # Find JSON object boundaries
         start = text.find("{")
         end = text.rfind("}") + 1
-        
+
         if start >= 0 and end > start:
             return text[start:end]
-        
+
         return text
 
     @staticmethod
@@ -86,25 +86,25 @@ class FHIRValidator:
         """
         # Extract JSON if wrapped in markdown
         cleaned_json = FHIRValidator.extract_json_from_text(patient_json)
-        
+
         # Try validation
         is_valid, message, patient = FHIRValidator.validate_patient(cleaned_json)
-        
+
         if is_valid:
             return True, message, patient
-        
+
         # Attempt basic fixes
         try:
             data = json.loads(cleaned_json)
-            
+
             # Ensure resourceType is set
             if "resourceType" not in data:
                 data["resourceType"] = "Patient"
                 console.print("[yellow]  Fixed: Added missing resourceType[/yellow]")
-            
+
             # Try again
             fixed_json = json.dumps(data)
             return FHIRValidator.validate_patient(fixed_json)
-            
+
         except Exception:
             return False, message, None
