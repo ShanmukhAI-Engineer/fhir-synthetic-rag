@@ -8,6 +8,8 @@ requires-python = ">=3.10"
 dependencies = [
     "langchain>=0.1.0",
     "langchain-community>=0.0.20",
+    "langchain-openai>=0.0.5",
+    "openai>=1.0.0",
     "chromadb>=0.4.22",
     "sentence-transformers>=2.3.0",
     "fhir.resources>=7.1.0",

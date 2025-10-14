@@ -21,10 +21,15 @@ class Config(BaseModel):
     )
 
     # LLM settings
+    llm_provider: str = Field(default="ollama")  # "ollama" or "openai"
     llm_model: str = Field(default="llama3")
     llm_base_url: str = Field(default="http://localhost:11434")  # Ollama default
     llm_temperature: float = Field(default=0.7)
     llm_max_tokens: int = Field(default=2048)
+
+    # OpenAI settings
+    openai_api_key: Optional[str] = Field(default=None)
+    openai_model: str = Field(default="gpt-3.5-turbo")  # or "gpt-4"
 
     # Embedding settings
     embedding_model: str = Field(default="sentence-transformers/all-MiniLM-L6-v2")
@@ -53,9 +58,14 @@ class Config(BaseModel):
         super().__init__(**kwargs)
 
         # Override from environment variables
+        self.llm_provider = os.getenv("LLM_PROVIDER", self.llm_provider)
         self.llm_model = os.getenv("LLM_MODEL", self.llm_model)
         self.llm_base_url = os.getenv("LLM_BASE_URL", self.llm_base_url)
         self.embedding_model = os.getenv("EMBEDDING_MODEL", self.embedding_model)
+
+        # OpenAI configuration
+        self.openai_api_key = os.getenv("OPENAI_API_KEY", self.openai_api_key)
+        self.openai_model = os.getenv("OPENAI_MODEL", self.openai_model)
 
         # Ensure directories exist
         self.data_dir.mkdir(parents=True, exist_ok=True)
