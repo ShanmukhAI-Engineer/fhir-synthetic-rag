@@ -1,10 +1,11 @@
 """RAG chain for generation with context."""
 
-from typing import Optional
+from typing import Optional, Union
 
 from langchain.chains import LLMChain
 from langchain.prompts import PromptTemplate
 from langchain_community.llms import Ollama
+from langchain_openai import ChatOpenAI
 from rich.console import Console
 
 from src.config import config
@@ -42,6 +43,7 @@ Generate the FHIR Patient resource now:
     def __init__(
         self,
         retriever: FHIRRetriever,
+        provider: str = config.llm_provider,
         llm_model: str = config.llm_model,
         llm_base_url: str = config.llm_base_url,
         temperature: float = config.llm_temperature,
@@ -51,21 +53,36 @@ Generate the FHIR Patient resource now:
 
         Args:
             retriever: FHIR retriever
+            provider: LLM provider ("ollama" or "openai")
             llm_model: LLM model name
-            llm_base_url: Base URL for LLM API
+            llm_base_url: Base URL for LLM API (Ollama)
             temperature: Generation temperature
             max_tokens: Maximum tokens to generate
         """
         self.retriever = retriever
+        self.provider = provider
 
-        # Initialize LLM (Ollama)
-        console.print(f"[cyan]Initializing LLM: {llm_model}[/cyan]")
-        self.llm = Ollama(
-            model=llm_model,
-            base_url=llm_base_url,
-            temperature=temperature,
-            num_predict=max_tokens,
-        )
+        # Initialize LLM based on provider
+        if provider.lower() == "openai":
+            console.print(f"[cyan]Initializing OpenAI LLM: {config.openai_model}[/cyan]")
+            if not config.openai_api_key:
+                raise ValueError(
+                    "OpenAI API key not found. Set OPENAI_API_KEY environment variable."
+                )
+            self.llm = ChatOpenAI(
+                model=config.openai_model,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                api_key=config.openai_api_key,
+            )
+        else:  # Default to Ollama
+            console.print(f"[cyan]Initializing Ollama LLM: {llm_model}[/cyan]")
+            self.llm = Ollama(
+                model=llm_model,
+                base_url=llm_base_url,
+                temperature=temperature,
+                num_predict=max_tokens,
+            )
 
         # Create prompt template
         self.prompt = PromptTemplate(
