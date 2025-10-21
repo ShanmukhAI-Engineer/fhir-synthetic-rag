@@ -1,9 +1,9 @@
-"""POC Patient Generator with OpenAI and RAG."""
+"""POC Patient Generator with Custom Enterprise LLM and RAG."""
 
 import json
 from typing import Optional
 
-from openai import OpenAI
+import requests
 from fhir.resources.patient import Patient
 from rich.console import Console
 
@@ -39,17 +39,24 @@ Generate the FHIR Patient resource now:"""
 
     def __init__(self, vector_store: POCVectorStore):
         """Initialize generator."""
-        console.print("[cyan]Initializing OpenAI Patient Generator...[/cyan]")
+        console.print("[cyan]Initializing Custom LLM Patient Generator...[/cyan]")
         
-        if not poc_config.openai_api_key:
+        if not poc_config.llm_api_url:
             raise ValueError(
-                "OpenAI API key not found. Set OPENAI_API_KEY environment variable."
+                "LLM API URL not found. Set LLM_API_URL environment variable."
+            )
+        
+        if not poc_config.llm_api_key:
+            raise ValueError(
+                "LLM API key not found. Set LLM_API_KEY environment variable."
             )
         
         self.vector_store = vector_store
-        self.client = OpenAI(api_key=poc_config.openai_api_key)
+        self.api_url = poc_config.llm_api_url
+        self.api_key = poc_config.llm_api_key
         
-        console.print(f"[cyan]Using model: {poc_config.openai_model}[/cyan]")
+        console.print(f"[cyan]Using model: {poc_config.llm_model}[/cyan]")
+        console.print(f"[cyan]Endpoint: {self.api_url}[/cyan]")
         console.print("[green]✓ Generator ready[/green]")
 
     def generate(
@@ -77,12 +84,18 @@ Generate the FHIR Patient resource now:"""
             prompt=prompt
         )
         
-        # Call OpenAI
-        console.print("[cyan]Calling OpenAI API...[/cyan]")
+        # Call Custom LLM API
+        console.print(f"[cyan]Calling {poc_config.llm_model} API...[/cyan]")
         try:
-            response = self.client.chat.completions.create(
-                model=poc_config.openai_model,
-                messages=[
+            # Make request to custom LLM endpoint
+            headers = {
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json"
+            }
+            
+            payload = {
+                "model": poc_config.llm_model,
+                "messages": [
                     {
                         "role": "system",
                         "content": "You are a FHIR R4 expert. Generate only valid JSON."
@@ -92,11 +105,33 @@ Generate the FHIR Patient resource now:"""
                         "content": full_prompt
                     }
                 ],
-                temperature=poc_config.temperature,
-                max_tokens=poc_config.max_tokens
+                "temperature": poc_config.temperature,
+                "max_tokens": poc_config.max_tokens
+            }
+            
+            response = requests.post(
+                self.api_url,
+                headers=headers,
+                json=payload,
+                timeout=poc_config.llm_timeout
             )
             
-            generated_text = response.choices[0].message.content.strip()
+            response.raise_for_status()  # Raise exception for bad status codes
+            
+            response_data = response.json()
+            
+            # Extract generated text (adjust based on your API's response format)
+            # Common formats: response_data["choices"][0]["message"]["content"]
+            # or: response_data["response"], response_data["text"], etc.
+            if "choices" in response_data:
+                generated_text = response_data["choices"][0]["message"]["content"].strip()
+            elif "response" in response_data:
+                generated_text = response_data["response"].strip()
+            elif "text" in response_data:
+                generated_text = response_data["text"].strip()
+            else:
+                # Fallback: try to get any text field
+                generated_text = str(response_data).strip()
             
             # Clean up response (remove markdown if present)
             generated_text = self._clean_response(generated_text)
@@ -116,7 +151,7 @@ Generate the FHIR Patient resource now:"""
                 "patient": patient_dict,
                 "prompt": prompt,
                 "context_chunks": len(docs),
-                "model": poc_config.openai_model,
+                "model": poc_config.llm_model,
                 "validated": validate
             }
             

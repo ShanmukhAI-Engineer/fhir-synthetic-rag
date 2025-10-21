@@ -1,4 +1,4 @@
-"""POC Configuration for lightweight FHIR RAG with OpenAI."""
+"""POC Configuration for lightweight FHIR RAG with Custom Enterprise LLM."""
 
 import os
 from pathlib import Path
@@ -20,9 +20,11 @@ class POCConfig(BaseModel):
         default_factory=lambda: Path(__file__).parent.parent / "data" / "vector_store_poc"
     )
 
-    # OpenAI settings
-    openai_api_key: Optional[str] = Field(default=None)
-    openai_model: str = Field(default="gpt-3.5-turbo")
+    # Custom Enterprise LLM settings
+    llm_api_url: Optional[str] = Field(default=None)
+    llm_api_key: Optional[str] = Field(default=None)
+    llm_model: str = Field(default="Llama-3.3-70B-Instruct")
+    llm_timeout: int = Field(default=120)  # seconds
     temperature: float = Field(default=0.7)
     max_tokens: int = Field(default=2048)
 
@@ -51,8 +53,13 @@ class POCConfig(BaseModel):
         super().__init__(**kwargs)
 
         # Load from environment
-        self.openai_api_key = os.getenv("OPENAI_API_KEY", self.openai_api_key)
-        self.openai_model = os.getenv("OPENAI_MODEL", self.openai_model)
+        self.llm_api_url = os.getenv("LLM_API_URL", self.llm_api_url)
+        self.llm_api_key = os.getenv("LLM_API_KEY", self.llm_api_key)
+        self.llm_model = os.getenv("LLM_MODEL", self.llm_model)
+        
+        timeout_str = os.getenv("LLM_TIMEOUT")
+        if timeout_str:
+            self.llm_timeout = int(timeout_str)
         
         temp_str = os.getenv("TEMPERATURE")
         if temp_str:
