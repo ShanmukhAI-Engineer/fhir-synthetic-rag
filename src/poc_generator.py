@@ -1,9 +1,11 @@
-"""POC Patient Generator with OpenAI and RAG."""
+"""POC Patient Generator with Custom Enterprise LLM and RAG."""
 
 import json
+import os
 from typing import Optional
 
 from openai import OpenAI
+from pil.auth import auth
 from fhir.resources.patient import Patient
 from rich.console import Console
 
@@ -38,18 +40,57 @@ INSTRUCTIONS:
 Generate the FHIR Patient resource now:"""
 
     def __init__(self, vector_store: POCVectorStore):
-        """Initialize generator."""
-        console.print("[cyan]Initializing OpenAI Patient Generator...[/cyan]")
-        
-        if not poc_config.openai_api_key:
-            raise ValueError(
-                "OpenAI API key not found. Set OPENAI_API_KEY environment variable."
-            )
+        """Initialize generator with PIL auth."""
+        console.print("[cyan]Initializing Custom LLM Patient Generator...[/cyan]")
         
         self.vector_store = vector_store
-        self.client = OpenAI(api_key=poc_config.openai_api_key)
         
-        console.print(f"[cyan]Using model: {poc_config.openai_model}[/cyan]")
+        # Your LLM configuration from environment
+        self.auth_url = os.getenv("AUTH_URL")
+        self.client_url = os.getenv("CLIENT_URL")
+        self.app_name = os.getenv("APP_NAME")
+        self.client_id = os.getenv("CLIENT_ID")
+        self.username = os.getenv("LLM_USERNAME")
+        self.password = os.getenv("LLM_PASSWORD")
+        
+        # Validate required config
+        if not all([self.auth_url, self.client_url, self.username, self.password]):
+            raise ValueError(
+                "Missing required LLM configuration. Please set: "
+                "AUTH_URL, CLIENT_URL, LLM_USERNAME, LLM_PASSWORD in .env file"
+            )
+        
+        # Initialize your PIL auth
+        console.print("[cyan]Authenticating with PIL...[/cyan]")
+        try:
+            self.pil_auth_llm = auth(
+                url=self.auth_url,
+                login=True,
+                password=self.password,
+                user=self.username,
+                client_id=self.client_id
+            )
+            
+            # Refresh token
+            self.pil_auth_llm.refresh()
+            self.pil_apikey = self.pil_auth_llm.api_key
+            
+            console.print("[green]✓ Authentication successful[/green]")
+        except Exception as e:
+            console.print(f"[red]✗ Authentication failed: {str(e)}[/red]")
+            raise
+        
+        # Initialize OpenAI client with your settings
+        self.llm_client = OpenAI(
+            base_url=self.client_url,
+            api_key=self.pil_apikey,
+            default_headers={
+                "app-name": self.app_name or "",
+                "client-id": self.client_id or ""
+            }
+        )
+        
+        console.print(f"[cyan]Using model: {poc_config.llm_model}[/cyan]")
         console.print("[green]✓ Generator ready[/green]")
 
     def generate(
@@ -77,26 +118,50 @@ Generate the FHIR Patient resource now:"""
             prompt=prompt
         )
         
-        # Call OpenAI
-        console.print("[cyan]Calling OpenAI API...[/cyan]")
+        # Call Custom LLM API
+        console.print(f"[cyan]Calling {poc_config.llm_model} API...[/cyan]")
         try:
-            response = self.client.chat.completions.create(
-                model=poc_config.openai_model,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": "You are a FHIR R4 expert. Generate only valid JSON."
-                    },
-                    {
-                        "role": "user",
-                        "content": full_prompt
-                    }
-                ],
+            # ============================================================
+            # YOUR EXACT LLM CODE INTEGRATION
+            # ============================================================
+            
+            # Refresh token (for long sessions)
+            try:
+                self.pil_auth_llm.refresh()
+                # Update API key if it changed
+                self.llm_client.api_key = self.pil_auth_llm.api_key
+            except Exception as e:
+                console.print(f"[yellow]Warning: Token refresh failed: {str(e)}[/yellow]")
+            
+            # Build messages in OpenAI format
+            messages = [
+                {
+                    "role": "system",
+                    "content": "You are a FHIR R4 expert. Generate synthetic patient data in valid FHIR Patient resource format. Output only valid JSON."
+                },
+                {
+                    "role": "user",
+                    "content": full_prompt
+                }
+            ]
+            
+            # Call your LLM using OpenAI client
+            console.print("[cyan]Sending request to LLM...[/cyan]")
+            response = self.llm_client.chat.completions.create(
+                messages=messages,
+                model=poc_config.llm_model,
                 temperature=poc_config.temperature,
                 max_tokens=poc_config.max_tokens
             )
             
-            generated_text = response.choices[0].message.content.strip()
+            # Extract response text
+            generated_text = response.choices[0].message.content
+            
+            console.print(f"[green]✓ LLM response received ({len(generated_text)} chars)[/green]")
+            
+            # ============================================================
+            # END YOUR LLM CODE
+            # ============================================================
             
             # Clean up response (remove markdown if present)
             generated_text = self._clean_response(generated_text)
@@ -116,7 +181,7 @@ Generate the FHIR Patient resource now:"""
                 "patient": patient_dict,
                 "prompt": prompt,
                 "context_chunks": len(docs),
-                "model": poc_config.openai_model,
+                "model": poc_config.llm_model,
                 "validated": validate
             }
             

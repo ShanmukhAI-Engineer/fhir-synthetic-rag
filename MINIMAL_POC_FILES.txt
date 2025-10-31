@@ -1,0 +1,90 @@
+================================================================================
+MINIMAL FILES NEEDED TO RUN POC IN NEW ENVIRONMENT
+================================================================================
+
+REQUIRED FILES (Core POC Code - 5 files):
+==========================================
+
+src/poc_config.py           - Configuration management
+src/poc_loader.py           - Document loading (PDF, Excel, CSV, etc.)
+src/poc_vector_store.py     - ChromaDB + embeddings
+src/poc_generator.py        - Custom LLM API integration
+src/poc_cli.py              - CLI interface
+
+REQUIRED FILES (Configuration):
+================================
+
+requirements.txt            - Python dependencies
+.env.enterprise.example     - Configuration template (copy to .env)
+
+RECOMMENDED FILES (Documentation):
+===================================
+
+README_ENTERPRISE.md        - Complete setup guide
+
+REQUIRED DIRECTORIES (Auto-created but good to have):
+=====================================================
+
+data/
+├── knowledge_base/        - Put your PDFs, Excel, CSV files here
+├── models/                - Cached embedding models (auto-created)
+└── vector_store_poc/      - ChromaDB storage (auto-created)
+
+================================================================================
+DOWNLOAD FROM GITHUB:
+================================================================================
+
+Branch: feature/custom-llm-enterprise-xyz
+
+Direct file URLs:
+https://github.com/ShanmukhAI-Engineer/fhir-synthetic-rag/blob/feature/custom-llm-enterprise-xyz/src/poc_config.py
+https://github.com/ShanmukhAI-Engineer/fhir-synthetic-rag/blob/feature/custom-llm-enterprise-xyz/src/poc_loader.py
+https://github.com/ShanmukhAI-Engineer/fhir-synthetic-rag/blob/feature/custom-llm-enterprise-xyz/src/poc_vector_store.py
+https://github.com/ShanmukhAI-Engineer/fhir-synthetic-rag/blob/feature/custom-llm-enterprise-xyz/src/poc_generator.py
+https://github.com/ShanmukhAI-Engineer/fhir-synthetic-rag/blob/feature/custom-llm-enterprise-xyz/src/poc_cli.py
+https://github.com/ShanmukhAI-Engineer/fhir-synthetic-rag/blob/feature/custom-llm-enterprise-xyz/requirements.txt
+https://github.com/ShanmukhAI-Engineer/fhir-synthetic-rag/blob/feature/custom-llm-enterprise-xyz/.env.enterprise.example
+https://github.com/ShanmukhAI-Engineer/fhir-synthetic-rag/blob/feature/custom-llm-enterprise-xyz/README_ENTERPRISE.md
+
+================================================================================
+SETUP IN NEW ENVIRONMENT:
+================================================================================
+
+1. Create project structure:
+   mkdir fhir-poc
+   cd fhir-poc
+   mkdir src
+   mkdir data
+   mkdir data\knowledge_base
+
+2. Download files (use browser or curl):
+   - Save all 5 src/poc_*.py files to src/ folder
+   - Save requirements.txt to root
+   - Save .env.enterprise.example to root
+   - Save README_ENTERPRISE.md to root (optional)
+
+3. Create virtual environment:
+   conda create -n fhir-poc python=3.10 -y
+   conda activate fhir-poc
+
+4. Install dependencies:
+   pip install -r requirements.txt
+
+5. Create .env from template:
+   copy .env.enterprise.example .env
+   
+6. Edit .env with your credentials:
+   LLM_API_URL=https://your-xyz-endpoint.com/api
+   LLM_API_KEY=your-xyz-api-key
+   LLM_MODEL=Llama-3.3-70B-Instruct
+
+7. Test:
+   python -m src.poc_cli stats
+
+8. Generate:
+   python -m src.poc_cli generate "test patient"
+
+================================================================================
+TOTAL SIZE: ~50 KB (source code only)
+================================================================================
+

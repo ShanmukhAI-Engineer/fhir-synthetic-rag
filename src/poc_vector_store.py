@@ -33,10 +33,28 @@ class POCVectorStore:
         
         # Initialize embedding model
         console.print(f"[cyan]Loading embedding model: {poc_config.embedding_model}[/cyan]")
-        self.embedding_model = SentenceTransformer(
-            poc_config.embedding_model,
-            device=poc_config.embedding_device
-        )
+        
+        # Try to load model with offline fallback
+        try:
+            self.embedding_model = SentenceTransformer(
+                poc_config.embedding_model,
+                device=poc_config.embedding_device,
+                cache_folder=str(poc_config.data_dir / "models")  # Use local cache
+            )
+        except Exception as e:
+            console.print(f"[yellow]Warning: Could not download model from HuggingFace: {e}[/yellow]")
+            console.print("[yellow]Trying to use cached model...[/yellow]")
+            
+            # Set offline mode environment variables
+            import os
+            os.environ["HF_HUB_OFFLINE"] = "1"
+            os.environ["TRANSFORMERS_OFFLINE"] = "1"
+            
+            self.embedding_model = SentenceTransformer(
+                poc_config.embedding_model,
+                device=poc_config.embedding_device,
+                cache_folder=str(poc_config.data_dir / "models")
+            )
         
         console.print("[green]✓ Vector store ready[/green]")
 
